@@ -1,0 +1,11 @@
+{
+  "name": "Katalyst",
+  "short_name": "Katalyst",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#02070c",
+  "theme_color": "#02070c",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

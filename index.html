@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalyst</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#02070c">
+  <link rel="icon" href="/icon.svg">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0 auto; max-width: 720px; padding: 16px;
+      background: radial-gradient(900px 420px at 50% -8%, rgba(0,229,255,.14), transparent),
+                  #02070c; color: #e8fbff;
+      font-family: system-ui, sans-serif; line-height: 1.5; }
+    .hero { display:flex; align-items:center; gap:16px; padding:18px;
+      border:1px solid rgba(0,229,255,.55); border-radius:14px;
+      background:linear-gradient(160deg,rgba(4,26,36,.92),rgba(1,8,13,.96)); }
+    .hero svg { width:84px; height:84px; filter:drop-shadow(0 0 10px #00e5ff); }
+    .name { font-size:1.85em; font-weight:800; letter-spacing:.22em; }
+    .sub { color:#a9e8f5; } .credit { color:#7fa6ba; font-size:.85em; }
+    h2 { border-bottom:1px solid rgba(0,229,255,.35); }
+    #log { min-height:240px; max-height:55vh; overflow-y:auto;
+      border:1px solid rgba(0,229,255,.38); border-radius:14px;
+      padding:12px; background:rgba(1,7,11,.94); white-space:pre-wrap; }
+    #box { display:flex; gap:8px; }
+    #msg { flex:1; min-height:112px; resize:vertical; box-sizing:border-box;
+      border:1px solid rgba(0,229,255,.42); border-radius:12px;
+      background:#03141d; color:#e8fbff; padding:10px; font:inherit; }
+    button { min-height:58px; border:1px solid rgba(0,229,255,.45);
+      border-radius:12px; background:#087d94; color:white; padding:12px 18px; }
+    #lattice { width:100%; height:260px; border:0; border-radius:10px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <svg viewBox="0 0 100 100" aria-label="Katalyst core">
+      <polygon points="50,4 88,28 88,72 50,96 12,72 12,28"
+               fill="rgba(0,229,255,.06)" stroke="#54f0ff" stroke-width="2"/>
+      <circle cx="50" cy="50" r="15" fill="#00e5ff"/>
+      <circle cx="50" cy="50" r="3.5" fill="#fff"/>
+    </svg>
+    <div>
+      <div class="name">KATALYST</div>
+      <div class="sub">Local-first partner intelligence &mdash; memory with judgment</div>
+      <div class="credit">Johnnie Hammons with Muse made this &middot; I mean no harm</div>
+    </div>
+  </header>
+  <h2>Chat</h2>
+  <div id="log"></div>
+  <div id="box">
+    <textarea id="msg" rows="4" placeholder="Talk to Katalyst…"></textarea>
+    <button id="send">Send</button>
+  </div>
+  <h2>Lattice</h2>
+  <iframe id="lattice" src="/lattice.html" title="Katalyst lattice"></iframe>
+  <script>
+    const log = document.getElementById("log");
+    const msg = document.getElementById("msg");
+    function say(who, text) {
+      const div = document.createElement("div");
+      div.textContent = who + ": " + text;
+      div.style.margin = "10px 0";
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+    async function send() {
+      const text = msg.value.trim();
+      if (!text) return;
+      msg.value = "";
+      say("You", text);
+      say("Katalyst", "…");
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({prompt: text})
+        });
+        const data = await response.json();
+        say("Katalyst", data.answer || data.text || "No answer held.");
+      } catch (e) {
+        say("Katalyst", "Could not reach the local server.");
+      }
+    }
+    document.getElementById("send").onclick = send;
+    msg.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        send();
+      }
+    });
+  </script>
+</body>
+</html>

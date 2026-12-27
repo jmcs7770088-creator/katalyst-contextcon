@@ -1,0 +1,32 @@
+{
+  "name": "Katalyst \u2014 ContextCon tester copy",
+  "version": "2.84",
+  "core_attribution": "Johnnie Hammons with Muse made this",
+  "iteration_rule": "personal iterations are credited to their builder for that iteration only; core origin never erases",
+  "dna_print": "Omega-G 0.835102",
+  "honest_limits": "Offline in-memory Meko and standalone local engine; live Meko account verification waits on account access.",
+  "individual": "blank Katalyst tester copy, not the main hub",
+  "published": false,
+  "files": {
+    "katalyst-merged-v2.84.py": "1086dc56f4ba688f79a4d1c84587c1ddfbdecc5596b14d55c4951cf1cd43f1ab",
+    "katalyst_meko.py": "f5fc23f3b9b6bb1da7607b943dc69bb7f5d1f2da2cf89c38909403252e6eba5d",
+    "demo_contextcon.py": "bf0449823882b056115cc8429c9fa5bb92a99c8c8569f4392f7b6e08bb2b2b2b",
+    "index.html": "1908267af9b1317c32954d7ba98b1f673b120d961632fc7ef1e26c1593f825af",
+    "lattice.html": "64ce08d5b11a958c9075c9996caf53cac119bdc21fb189edfeb19f7d900f05af",
+    "icon.svg": "6efe9c8142904cf118038b1ff0f3291ed1c9d5a683407e895a193ce680ccccfa",
+    "manifest.webmanifest": "ec7c698dedc57a4c01a32c5c04d2df132e7835692cb966189482a146d7cf0c33",
+    "sw.js": "2f9ba5887c14009585dfca7bf54ebe1f9aae13698707f22c2bcefdd6a8e0652b",
+    "install.py": "686d8652fce1b22c21bbc798f6a178952b972e3721fac2d68b03744e2b231bfa",
+    "verify-package.py": "de1785ebd74b5f639a6988f185974f4584aff637c3a2ff6c75bea01208abdbe5",
+    "heartbeat-daemon.py": "0aebaea1b982bb98d1003e0ad9ab3202408dd500dede96f1a7cbf9df9d5d4bdf",
+    "center-operator-lattice.py": "b8854b05f4a915f14d39f486b56c0a6b15c46c34a3da1fd5b808fd7cf10c222e",
+    "alphabet-case.py": "8029a94c9e057f14c517efa5cfd94730b5b62dde71e8c216dfa9f28452145bba",
+    "tests/test_contextcon.py": "2e9a36dedeb77fcdacfb63c4622a7db17ec96f768c607a2eccbb449a8328ef0c",
+    "README.md": "78b8c08c9b3753e58d6ca5b44f34e89b9785deee7bfb99bdc59c63d32e844457",
+    "HOW-TO-INSTALL.md": "2403a6638c058c54ed5d9fbeb300e7bf6be66cfe6f76e0da760173646235c836",
+    "WHAT-YOU-GET.md": "10cc18388a6bd1ece74f4078372e27864e30e98bdc7176903e8f2e3f264b8780",
+    "SUBMISSION.md": "bb8e4c2e893b706a00f79000962cf79f23c3dd2bf6e49f18de0aa687be72275e",
+    "ARCHITECTURE.md": "f703eaa475a1a556ed156627c06d34595df9c7b5ede4807372ac99ea92793c08",
+    "ATTRIBUTION.md": "6bf10e5aa1cab1c9efa3b6e80af0d178d28a271ddbfcd1300eafb07444b6dbfb"
+  }
+}
