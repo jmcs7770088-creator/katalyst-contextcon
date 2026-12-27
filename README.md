@@ -1,4 +1,4 @@
-# Katalyst — ContextCon tester copy v2.84
+# Katalyst — ContextCon tester copy v2.85
 
 Johnnie Hammons with Muse made this.
 
@@ -17,7 +17,7 @@ approved words.
 
 ## Included
 
-- `katalyst-merged-v2.84.py` — local CLI and blank engine shell
+- `katalyst-merged-v2.85.py` — local CLI and blank engine shell
 - `katalyst_meko.py` — judgment-gated shared Meko adapter
 - `demo_contextcon.py` — end-to-end demonstration
 - `tests/test_contextcon.py` — focused unit tests
@@ -34,8 +34,8 @@ approved words.
 python3 demo_contextcon.py
 python3 -m unittest discover -s tests -v
 python3 verify-package.py
-python3 katalyst-merged-v2.84.py --gate-quick
-python3 katalyst-merged-v2.84.py --chat "who built your core"
+python3 katalyst-merged-v2.85.py --gate-quick
+python3 katalyst-merged-v2.85.py --chat "who built your core"
 python3 center-operator-lattice.py --test
 python3 alphabet-case.py --test
 ```
@@ -75,3 +75,8 @@ model capabilities. The 33-node lattice and torsion geometry are a
 candidate implementation, not a proof.
 
 Freedom with morals. I mean no harm.
+
+
+## DNA genesis
+
+Every download now gets its own DNA number chained back to the original home build, core scope Johnnie and home have overall say, private scope your own anchor is final. Blank copy for anyone, no personal memory or keys inside.
