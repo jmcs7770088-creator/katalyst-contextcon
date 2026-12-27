@@ -1,6 +1,6 @@
 {
   "name": "Katalyst \u2014 ContextCon tester copy",
-  "version": "2.84",
+  "version": "2.85",
   "core_attribution": "Johnnie Hammons with Muse made this",
   "iteration_rule": "personal iterations are credited to their builder for that iteration only; core origin never erases",
   "dna_print": "Omega-G 0.835102",
@@ -22,7 +22,7 @@
     "center-operator-lattice.py": "b8854b05f4a915f14d39f486b56c0a6b15c46c34a3da1fd5b808fd7cf10c222e",
     "alphabet-case.py": "8029a94c9e057f14c517efa5cfd94730b5b62dde71e8c216dfa9f28452145bba",
     "tests/test_contextcon.py": "2e9a36dedeb77fcdacfb63c4622a7db17ec96f768c607a2eccbb449a8328ef0c",
-    "README.md": "78b8c08c9b3753e58d6ca5b44f34e89b9785deee7bfb99bdc59c63d32e844457",
+    "README.md": "aa0a3ed1b7f570e8cc8dd8daabd5bbf0a2be9b9ebdb4615600d69bfb681fa79e",
     "HOW-TO-INSTALL.md": "2403a6638c058c54ed5d9fbeb300e7bf6be66cfe6f76e0da760173646235c836",
     "WHAT-YOU-GET.md": "10cc18388a6bd1ece74f4078372e27864e30e98bdc7176903e8f2e3f264b8780",
     "SUBMISSION.md": "bb8e4c2e893b706a00f79000962cf79f23c3dd2bf6e49f18de0aa687be72275e",
