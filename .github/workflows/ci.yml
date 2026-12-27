@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Show package hashes
+        run: sha256sum README.md WHAT-YOU-GET.md HOW-TO-USE-KATALYST.md SUBMISSION-NOTES.md LICENSE index.html install.py smoke_test.py verify-package.py katalyst-merged-v2.84.py Katalyst.bat katalyst-contextcon.spec demo_contextcon.py test_contextcon.py tests/test_smoke.py ContextCon-Overview.md ContextCon-Architecture.svg
       - name: Verify tester package manifest
         run: python verify-package.py
       - name: Compile Python sources
