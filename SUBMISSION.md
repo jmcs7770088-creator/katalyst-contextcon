@@ -14,4 +14,4 @@ shows why actions occurred.
 The package runs offline honestly, with live Meko verification reserved
 for a real configured account.
 
-Demo video: [Watch the Katalyst ContextCon demo](https://github.com/jmcs7770088-creator/katalyst-contextcon/blob/main/katalyst-contextcon-demo-20261227.mp4)
+Demo video: [Watch the Katalyst ContextCon demo](https://github.com/jmcs7770088-creator/katalyst-contextcon/raw/refs/heads/main/katalyst-contextcon-demo-20261227.mp4)
