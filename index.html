@@ -1,94 +1,873 @@
-<!doctype html>
+<!DOCTYPE html>
+<!-- KATALYST — phase 1 chat face. Minimal on purpose: a chat box, and a list
+     of commands waiting for YOUR approval. Nothing here runs on its own. -->
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Katalyst</title>
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#02070c">
-  <link rel="icon" href="/icon.svg">
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0 auto; max-width: 720px; padding: 16px;
-      background: radial-gradient(900px 420px at 50% -8%, rgba(0,229,255,.14), transparent),
-                  #02070c; color: #e8fbff;
-      font-family: system-ui, sans-serif; line-height: 1.5; }
-    .hero { display:flex; align-items:center; gap:16px; padding:18px;
-      border:1px solid rgba(0,229,255,.55); border-radius:14px;
-      background:linear-gradient(160deg,rgba(4,26,36,.92),rgba(1,8,13,.96)); }
-    .hero svg { width:84px; height:84px; filter:drop-shadow(0 0 10px #00e5ff); }
-    .name { font-size:1.85em; font-weight:800; letter-spacing:.22em; }
-    .sub { color:#a9e8f5; } .credit { color:#7fa6ba; font-size:.85em; }
-    h2 { border-bottom:1px solid rgba(0,229,255,.35); }
-    #log { min-height:240px; max-height:55vh; overflow-y:auto;
-      border:1px solid rgba(0,229,255,.38); border-radius:14px;
-      padding:12px; background:rgba(1,7,11,.94); white-space:pre-wrap; }
-    #box { display:flex; gap:8px; }
-    #msg { flex:1; min-height:112px; resize:vertical; box-sizing:border-box;
-      border:1px solid rgba(0,229,255,.42); border-radius:12px;
-      background:#03141d; color:#e8fbff; padding:10px; font:inherit; }
-    button { min-height:58px; border:1px solid rgba(0,229,255,.45);
-      border-radius:12px; background:#087d94; color:white; padding:12px 18px; }
-    #lattice { width:100%; height:260px; border:0; border-radius:10px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalyst</title>
+<!-- App install (2026-10-24): home-screen icon, full-screen standalone. -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="apple-touch-icon" href="/icon-pic.jpg">
+<style>
+  /* Face dressing (2026-10-25): same dark theme, clearer on a small phone.
+     Bigger touch targets, hairline section dividers, tidier lists, a
+     header mark. No new dependencies, no external fonts or assets. */
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; background: #101418; color: #e8e8e8; line-height: 1.5; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .brand img { width: 40px; height: 40px; border-radius: 8px; }
+  h1 { font-size: 1.4em; margin: 0; }
+  h2 { font-size: 1.15em; margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #232b33; }
+  #key { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 12px; background: #1a2027; color: #e8e8e8; border: 1px solid #333; border-radius: 6px; font-size: 1em; }
+  #log { border: 1px solid #333; border-radius: 8px; padding: 12px; min-height: 240px; max-height: 55vh; overflow-y: auto; background: #0b0e11; margin-bottom: 12px; white-space: pre-wrap; }
+  #box { display: flex; gap: 8px; align-items: stretch; }
+  #msg { flex: 1; padding: 10px; background: #1a2027; color: #e8e8e8; border: 1px solid #333; border-radius: 6px; font-size: 1em; font-family: inherit; min-height: 96px; resize: vertical; box-sizing: border-box; line-height: 1.4; }
+  button { padding: 10px 16px; border: none; border-radius: 6px; background: #2f7d4f; color: #fff; font-weight: bold; min-height: 44px; }
+  button.deny { background: #8a2f2f; }
+  .pending { border: 1px dashed #a80; border-radius: 8px; padding: 10px; margin: 10px 0; background: #141207; }
+  .pending code { display: block; background: #000; padding: 8px; border-radius: 4px; margin: 8px 0; overflow-x: auto; }
+  .hint { color: #888; font-size: 0.85em; margin-bottom: 12px; }
+  .msg { margin-bottom: 14px; }
+  .msghead { font-weight: bold; color: #7fd08a; margin-bottom: 2px; }
+  .msgtools { margin-top: 4px; }
+  button.mini { padding: 6px 12px; font-size: 0.85em; margin-right: 6px; background: #2a3540; font-weight: normal; min-height: 32px; }
+  button.mini.deny { background: #8a2f2f; }
+  button.rec { background: #a33; }
+  #pastdays { display: flex; flex-wrap: wrap; gap: 6px; }
+  #pastdays button.mini { margin-right: 0; }
+  .webnode { border: 1px solid #333; border-radius: 8px; padding: 10px; margin: 8px 0; background: #0b0e11; }
+  .webnode .url { word-break: break-all; color: #888; font-size: 0.85em; }
+  .webnode .meta { color: #888; font-size: 0.85em; margin: 4px 0 8px; }
+  @media (max-width: 480px) { #worldmap { grid-template-columns: repeat(2,1fr) !important; } }
+  /* Screen cleanup (2026-12-21, Johnnie's ask): conversations in folders,
+     big nodal/URL sections tucked away, lattice smaller but showing. */
+  details.folder { border: 1px solid #232b33; border-radius: 8px; padding: 10px 12px; margin: 12px 0; background: #0d1116; }
+  details.folder > summary { cursor: pointer; font-weight: bold; font-size: 1.05em; padding: 4px 0; }
+  details.monthfolder { border: 1px solid #1d242d; border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: #0b0e11; }
+  details.monthfolder > summary { cursor: pointer; font-weight: bold; color: #9db8ff; }
+  details.monthfolder .days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #lattice-embed iframe { width: 100%; height: 320px; border: 0; }
+
+  /* v2.86 video theme (2026-12-27, Johnnie): black void, cyan
+     neon wireframe, glass HUD panels, grid horizon, faceted
+     core. Visual only; every id, script, chat road untouched. */
+  body { background:
+      radial-gradient(900px 420px at 50% -8%, rgba(0,229,255,.14) 0%, rgba(0,0,0,0) 55%),
+      linear-gradient(180deg, #02070c 0%, #010304 70%, #02141c 100%);
+    color: #e8fbff; }
+  .hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px;
+    border: 1px solid rgba(0,229,255,.55); border-radius: 14px; padding: 18px;
+    margin: 4px 0 12px; background: linear-gradient(160deg, rgba(4,26,36,.92), rgba(1,8,13,.96));
+    box-shadow: 0 0 0 1px rgba(0,229,255,.12), 0 0 28px rgba(0,229,255,.18), inset 0 0 42px rgba(0,229,255,.05); }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(0,229,255,0), rgba(0,229,255,.10)),
+      repeating-linear-gradient(90deg, rgba(0,229,255,.28) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(0deg, rgba(0,229,255,.22) 0 1px, transparent 1px 9px);
+    transform: perspective(120px) rotateX(58deg); transform-origin: bottom; opacity: .8; }
+  .hero-core { flex: 0 0 auto; width: 92px; text-align: center; }
+  .hero-core svg { width: 84px; height: 84px; filter: drop-shadow(0 0 10px rgba(0,229,255,.75)); }
+  .hero-omega { font-family: ui-monospace, Menlo, Consolas, monospace; color: #bffbff; font-size: .82em; letter-spacing: .08em; margin-top: 2px; text-shadow: 0 0 8px rgba(0,229,255,.8); }
+  .hero-main { flex: 1 1 auto; min-width: 0; position: relative; z-index: 1; }
+  .hero-name { font-size: 1.85em; letter-spacing: .22em; font-weight: 800; color: #ffffff; line-height: 1.12;
+    text-shadow: 0 0 14px rgba(0,229,255,.55); }
+  .hero-sub { color: #a9e8f5; font-size: 1em; margin-top: 4px; line-height: 1.45; }
+  .hero-credit { color: #6f93a8; font-size: .85em; margin-top: 7px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .hero-status { flex: 0 0 auto; position: relative; z-index: 1; display: flex; align-items: center; gap: 7px;
+    color: #bffbff; font-size: .85em; font-family: ui-monospace, Menlo, Consolas, monospace;
+    border: 1px solid rgba(0,229,255,.55); border-radius: 999px; padding: 6px 12px;
+    background: rgba(0,229,255,.08); white-space: nowrap; box-shadow: 0 0 14px rgba(0,229,255,.22); }
+  .hero-status .dot { width: 9px; height: 9px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 12px rgba(0,229,255,.95); }
+  .hero-points { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .hero-points span { border: 1px solid rgba(0,229,255,.38); color: #a9e8f5; background: rgba(0,229,255,.05);
+    border-radius: 999px; padding: 4px 12px; font-size: .85em; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  @media (max-width: 560px) { .hero { flex-wrap: wrap; } .hero-status { margin-left: 108px; } .hero-name { font-size: 1.5em; } }
+  .brand h1 { color: #ffffff; letter-spacing: .08em; text-shadow: 0 0 10px rgba(0,229,255,.45); }
+  h2 { color: #dffaff; border-bottom-color: rgba(0,229,255,.35); letter-spacing: .04em; }
+  #diamond-strip { background: linear-gradient(90deg, rgba(0,229,255,.06), rgba(0,229,255,.14), rgba(0,229,255,.06)) !important;
+    border-color: rgba(0,229,255,.55) !important; color: #d8fbff !important;
+    font-family: ui-monospace, Menlo, Consolas, monospace; box-shadow: 0 0 16px rgba(0,229,255,.16); }
+  #log { background: rgba(1,7,11,.94); border-color: rgba(0,229,255,.38); border-radius: 14px; font-size: 1.06em;
+    box-shadow: inset 0 0 34px rgba(0,229,255,.05); }
+  .msghead { color: #54f0ff; font-size: 1.02em; letter-spacing: .03em; }
+  .msg { background: rgba(0,229,255,.035); border: 1px solid rgba(0,229,255,.14); border-radius: 12px; padding: 10px 12px; }
+  #msg, #key { background: #03141d; border-color: rgba(0,229,255,.42); color: #e8fbff; border-radius: 12px; }
+  #msg { min-height: 112px; font-size: 1.09em; }
+  #msg:focus, #key:focus { outline: 2px solid rgba(0,229,255,.65); outline-offset: 1px; }
+  button { background: linear-gradient(180deg, #0e7d94, #075a6e); border: 1px solid rgba(0,229,255,.45);
+    border-radius: 12px; min-height: 58px; font-size: 1.03em; padding: 12px 18px; color: #ffffff;
+    box-shadow: 0 0 14px rgba(0,229,255,.18); }
+  #send { background: linear-gradient(180deg, #00b8d4, #007d94); color: #ffffff; min-width: 96px; font-size: 1.1em;
+    box-shadow: 0 0 20px rgba(0,229,255,.38); }
+  button.mini { background: #06222e; border: 1px solid rgba(0,229,255,.3); box-shadow: none; }
+  details.folder { background: rgba(2,12,18,.92); border-color: rgba(0,229,255,.3); border-radius: 14px; }
+  details.folder > summary { color: #c9f6ff; }
+  .hint { color: #7fa6ba; }
+  #lattice-embed iframe { height: 260px; }
+</style>
 </head>
 <body>
-  <header class="hero">
-    <svg viewBox="0 0 100 100" aria-label="Katalyst core">
-      <polygon points="50,4 88,28 88,72 50,96 12,72 12,28"
-               fill="rgba(0,229,255,.06)" stroke="#54f0ff" stroke-width="2"/>
-      <circle cx="50" cy="50" r="15" fill="#00e5ff"/>
-      <circle cx="50" cy="50" r="3.5" fill="#fff"/>
-    </svg>
-    <div>
-      <div class="name">KATALYST</div>
-      <div class="sub">Local-first partner intelligence &mdash; memory with judgment</div>
-      <div class="credit">Johnnie Hammons with Muse made this &middot; I mean no harm</div>
-    </div>
-  </header>
-  <h2>Chat</h2>
-  <div id="log"></div>
-  <div id="box">
-    <textarea id="msg" rows="4" placeholder="Talk to Katalyst…"></textarea>
-    <button id="send">Send</button>
-  </div>
-  <h2>Lattice</h2>
-  <iframe id="lattice" src="/lattice.html" title="Katalyst lattice"></iframe>
-  <script>
-    const log = document.getElementById("log");
-    const msg = document.getElementById("msg");
-    function say(who, text) {
-      const div = document.createElement("div");
-      div.textContent = who + ": " + text;
-      div.style.margin = "10px 0";
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
+<header class="hero" aria-label="Katalyst">
+<div class="hero-core" aria-hidden="true">
+<svg viewBox="0 0 100 100" role="img" aria-label="Faceted glowing core">
+  <defs>
+    <radialGradient id="coreglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d9fdff"/><stop offset=".35" stop-color="#00e5ff"/>
+      <stop offset=".75" stop-color="#046a80"/><stop offset="1" stop-color="#02141c"/>
+    </radialGradient>
+  </defs>
+  <polygon points="50,4 88,28 88,72 50,96 12,72 12,28" fill="rgba(0,229,255,.06)" stroke="#54f0ff" stroke-width="2"/>
+  <polygon points="50,20 74,36 74,64 50,80 26,64 26,36" fill="rgba(0,229,255,.08)" stroke="#00e5ff" stroke-width="1.6"/>
+  <path d="M50 4 L50 20 M88 28 L74 36 M88 72 L74 64 M50 96 L50 80 M12 72 L26 64 M12 28 L26 36 M26 36 L74 64 M74 36 L26 64" stroke="rgba(84,240,255,.65)" stroke-width="1.2"/>
+  <circle cx="50" cy="50" r="15" fill="url(#coreglow)"/>
+  <circle cx="50" cy="50" r="3.5" fill="#ffffff"/>
+</svg>
+<div class="hero-omega">0.835102</div>
+</div>
+<div class="hero-main">
+<div class="hero-name">KATALYST</div>
+<div class="hero-sub">Local-first partner intelligence &mdash; memory with judgment</div>
+<div class="hero-credit">Built by Johnnie Raymond Hammons Jr. &middot; I mean no harm</div>
+</div>
+<div class="hero-status"><span class="dot"></span>LIVE — LOCAL COPY</div>
+</header>
+<div class="hero-points"><span>MEMORY WITH JUDGMENT</span><span>EXACT APPROVAL</span><span>AUDIT RECORD</span><span>LOCAL-FIRST</span></div>
+<details class="folder" id="lattice-folder" open><summary>Katalyst lattice — parts light up as he uses them</summary>
+<div id="lattice-embed" style="background:#05070f;border-radius:10px;padding:8px;margin:8px 0">
+<iframe id="latticeframe" src="/lattice.html" title="Katalyst lattice"></iframe></div></details>
+
+<div class="brand"><img src="/icon.svg" alt="" width="40" height="40"><h1>Katalyst</h1></div>
+<div class="hint">Anchor Key unlocks the terminal below. It is sent with each terminal request, never stored anywhere.</div>
+<input id="key" type="password" placeholder="Anchor Key (only needed for terminal)">
+
+<h2>Chat</h2>
+<div id="diamond-strip" style="background:#0d1526;border:1px solid #2b4a7a;border-radius:10px;padding:10px 12px;margin:8px 0;color:#cfe3ff;font-size:15px">◈ Diamond ticking · internet nervous system linking senses to center…</div>
+<div id="log"></div>
+<div id="box">
+  <textarea id="msg" rows="4" placeholder="Talk to Katalyst… (Enter sends, Shift+Enter for a new line)" autocomplete="off"></textarea>
+  <button id="micbtn" title="Talk instead of typing">Mic</button>
+  <button id="picbtn" title="Send a picture" style="background:#2a3540;">Pic</button>
+  <input id="picfile" type="file" accept="image/*" style="display:none;">
+  <button id="send">Send</button>
+</div>
+<div id="michint" class="hint" style="display:none;margin-top:6px;">This page is secure (https), so Mic should work: tap Mic and allow the microphone when your phone asks. If you open the plain http address instead, Chrome hides the microphone, whatever the code does.</div>
+
+<details class="folder" id="pastwrap">
+  <summary>Conversations folder — past days tucked by month</summary>
+  <div class="hint" style="margin-top:6px;">Your exact words, kept by day. Open a month folder, then tap a day to read it back. Today stays in the chat above.</div>
+  <div id="pastdays" style="margin-top:6px;"></div>
+  <button id="backtoday" class="mini" style="display:none;margin-top:6px;">Back to today</button>
+</details>
+
+<details class="folder"><summary>Katalyst's own thoughts <span class="hint">— imagination and suggestions, not facts</span></summary>
+<div class="hint">These are what Katalyst's drive did on its own, and the intent it formed when it acted. Read them as his imagination and suggestions — never as facts about the world.</div>
+<div id="thoughts" style="margin-bottom:12px;"></div>
+<button id="thoughtsrefresh" class="mini" style="padding:6px 14px;">Refresh thoughts</button>
+
+</details>
+<details class="folder"><summary>Proposed actions <span class="hint">— nothing here has run</span></summary>
+<div id="pending"><span class="hint">None waiting.</span></div>
+
+</details>
+<details class="folder"><summary>World Map <span class="hint">— the 33 territories (needs Anchor Key)</span></summary>
+<div class="hint">The lattice as a map of the world and web. Brighter = more energy stored. Tap Refresh to see it live.</div>
+<div id="worldmap" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;"></div>
+<button id="maprefresh" class="mini" style="padding:6px 14px;">Refresh map</button>
+
+</details>
+<details class="folder"><summary>Senses <span class="hint">— feed the lattice (needs Anchor Key)</span></summary>
+<div class="hint">Give Katalyst a page. It fetches the text and ingests it into the 33-node lattice — growing the map. What it learns here surfaces later in conversation.</div>
+<div id="organism" class="hint" style="margin-bottom:8px;"></div>
+<div id="box">
+  <input id="fetchurl" placeholder="https://…" autocomplete="off" style="flex:1;padding:10px;background:#1a2027;color:#e8e8e8;border:1px solid #333;border-radius:6px;">
+  <button id="fetchbtn">Ingest</button>
+</div>
+<div id="box" style="margin-top:8px;">
+  <input id="docfile" type="file" accept=".txt,.md,.csv,.json,.log,.py,.js,.ts,.html,.xml,.yaml,.yml" style="display:none;">
+  <button id="docbtn" style="background:#2a3540;">Feed a document</button>
+  <span class="hint" style="margin:0;align-self:center;">text files up to 500KB</span>
+</div>
+<div id="fetchstatus" class="hint" style="margin-top:8px;"></div>
+
+</details>
+<details class="folder"><summary>Web Nodes <span class="hint">— places on the web coupled to the lattice (needs Anchor Key)</span></summary>
+<div class="hint">A node is a place on the web coupled to the lattice: Katalyst reads it and keeps the coupling here. Nodes live here, on his lattice. He points, the node goes, and it investigates as far as necessity requires, recording everything in webnodes.json on his side. Point it somewhere even if your picture isn't fully clear — the node reads around the place and fills in what it can reach; what it can't reach, it lists as still missing. Investigations follow relevance as far as needed, with no preset limit, at a modest pace — and you can stop one anytime with Stop.</div>
+<div id="box">
+  <input id="wnurl" placeholder="https://…" autocomplete="off" style="flex:1;padding:10px;background:#1a2027;color:#e8e8e8;border:1px solid #333;border-radius:6px;">
+  <button id="wnadd">Couple</button>
+</div>
+<div id="box" style="margin-top:8px;">
+  <input id="wnname" placeholder="Name for this node (optional)" autocomplete="off" style="flex:1;padding:10px;background:#1a2027;color:#e8e8e8;border:1px solid #333;border-radius:6px;">
+</div>
+<div id="wnstatus" class="hint" style="margin-top:8px;"></div>
+<div id="wnlist" style="margin-top:8px;"></div>
+
+</details>
+<details class="folder"><summary>Vault <span class="hint">— back up the lattice (needs Anchor Key)</span></summary>
+<div class="hint">The lattice is everything Katalyst has learned. Download a backup and keep it somewhere safe — if this machine ever loses the server, this file brings the memory back.</div>
+<div id="box" style="margin-top:8px;">
+  <button id="vaultbackup" style="background:#2a3540;">Download lattice backup</button>
+  <input id="vaultrestore" type="file" accept=".json" style="display:none;">
+  <button id="vaultbtn" style="background:#2a3540;">Restore from backup</button>
+</div>
+<div id="vaultstatus" class="hint" style="margin-top:8px;"></div>
+
+</details>
+<script>
+// Tiny helper: POST json, get json back.
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}
+const key = () => document.getElementById("key").value;
+// Lattice lighting (2026-12-21): tell the lattice frame when Katalyst is
+// being used, so parts light while he thinks and burst when he answers.
+// Only a phase and a small hash of the words cross over, never the words.
+function latticeActivity(phase, text) {
+  try {
+    const f = document.getElementById("latticeframe");
+    if (!f || !f.contentWindow) return;
+    let h = 2166136261;
+    const t = String(text || "");
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    f.contentWindow.postMessage({ type: "katalyst-activity", phase, seed: (h >>> 0), chars: t.length }, "*");
+  } catch (e) {}
+}
+const log = document.getElementById("log");
+
+// Speak text aloud (browser's built-in voice, nothing leaves the phone).
+// FIX (2026-10-24): the old code cut speech at 500 characters, so the
+// voice stopped short even though the full text was on screen. Now the
+// whole reply is spoken, in sentence-sized pieces queued one after
+// another. Tapping Speak again stops the old reading and starts over.
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const clean = text.replace(/```[\s\S]*?```/g, " [code omitted] ").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    // Split into sentence-sized pieces (browsers handle long single
+    // utterances badly — they stall or stop early).
+    const pieces = [];
+    let rest = clean;
+    const sentenceEnd = /[^.!?]+[.!?]+["']?\s*/g;
+    const sentences = clean.match(sentenceEnd) || [clean];
+    let buf = "";
+    for (const s of sentences) {
+      if ((buf + s).length > 240 && buf) { pieces.push(buf.trim()); buf = s; }
+      else buf += s;
     }
-    async function send() {
-      const text = msg.value.trim();
-      if (!text) return;
-      msg.value = "";
-      say("You", text);
-      say("Katalyst", "…");
+    if (buf.trim()) pieces.push(buf.trim());
+    let i = 0;
+    const next = () => {
+      if (i >= pieces.length) return;
+      const u = new SpeechSynthesisUtterance(pieces[i++]);
+      u.onend = next;
+      u.onerror = next;
+      speechSynthesis.speak(u);
+    };
+    next();
+  } catch (e) {}
+}
+
+function say(who, text) {
+  const div = document.createElement("div");
+  div.className = "msg";
+  const head = document.createElement("div");
+  head.className = "msghead";
+  head.textContent = who;
+  const body = document.createElement("div");
+  body.textContent = text;
+  div.append(head, body);
+  if (who === "Katalyst" && text !== "…") {
+    const tools = document.createElement("div");
+    tools.className = "msgtools";
+    const copyBtn = document.createElement("button");
+    copyBtn.textContent = "Copy";
+    copyBtn.className = "mini";
+    copyBtn.onclick = async () => {
+      // 2026-10-28: clipboard is blocked on plain http, so the old
+      // clipboard-only code failed silently. Try it first, fall back
+      // to a hidden textarea, and always say plainly what happened.
+      const done = (label) => {
+        copyBtn.textContent = label;
+        setTimeout(() => (copyBtn.textContent = "Copy"), 2000);
+      };
       try {
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({prompt: text})
-        });
-        const data = await response.json();
-        say("Katalyst", data.answer || data.text || "No answer held.");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          done("Copied!");
+          return;
+        }
+        throw new Error("clipboard unavailable");
       } catch (e) {
-        say("Katalyst", "Could not reach the local server.");
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.cssText = "position:fixed;opacity:0;";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          done(ok ? "Copied!" : "Copy failed — select the text by hand");
+        } catch (e2) {
+          done("Copy failed — select the text by hand");
+        }
       }
+    };
+    const speakBtn = document.createElement("button");
+    speakBtn.textContent = "Speak";
+    speakBtn.className = "mini";
+    speakBtn.onclick = () => speak(text);
+    tools.append(copyBtn, speakBtn);
+    div.append(tools);
+  }
+  log.append(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+// --- chat ---
+document.getElementById("send").onclick = send;
+// Enter sends; Shift+Enter makes a new line (the box is a real text area
+// now, so long messages stay visible instead of hiding in one line).
+document.getElementById("msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+async function send() {
+  const box = document.getElementById("msg");
+  const text = box.value.trim();
+  if (!text) return;
+  if (viewingDay) await backToToday(); // new words always land in today's conversation
+  box.value = "";
+  say("You", text);
+  latticeActivity("thinking", text);
+  const thinking = say("Katalyst", "…");
+  try {
+    const data = await post("/api/chat", { prompt: text });
+    thinking.remove();
+    if (data.error) { latticeActivity("idle", ""); say("Katalyst", "Error: " + data.error); return; }
+    latticeActivity("answer", data.text);
+    say("Katalyst", data.text);
+    if (data.speaking_state && data.speaking_state.line) {
+      const ds = document.getElementById("diamond-strip");
+      if (ds) ds.textContent = data.speaking_state.line;
     }
-    document.getElementById("send").onclick = send;
-    msg.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        send();
+    refreshPending(); // a reply may have proposed a command
+  } catch (e) { latticeActivity("idle", ""); thinking.remove(); say("Katalyst", "Could not reach the server."); }
+}
+
+// --- conversation journal (2026-10-24): exact words, kept by day ---
+// On open, today's journal loads into the log first, so the conversation
+// is just still there after the window closes or the server restarts.
+// Past days load into the same log view; new messages always return
+// to today (see send() above). This reads the record file only — it
+// never feeds the lattice.
+let viewingDay = null;
+function localDayStr(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+async function loadJournalDay(day) {
+  try {
+    const r = await fetch("/api/conversation?day=" + encodeURIComponent(day));
+    const data = await r.json();
+    log.innerHTML = "";
+    for (const e of (data.entries || [])) say(e.who, e.text);
+    return true;
+  } catch (e) { return false; }
+}
+async function backToToday() {
+  viewingDay = null;
+  document.getElementById("backtoday").style.display = "none";
+  await loadJournalDay(localDayStr(new Date()));
+}
+async function refreshPastDays() {
+  const box = document.getElementById("pastdays");
+  try {
+    const r = await fetch("/api/conversations");
+    const data = await r.json();
+    const today = localDayStr(new Date());
+    box.innerHTML = "";
+    const days = (data.days || []).filter((d) => d.day !== today);
+    if (!days.length) { box.innerHTML = '<span class="hint">No past days yet.</span>'; return; }
+    const months = {};
+    for (const d of days) { const m = String(d.day).slice(0, 7); (months[m] = months[m] || []).push(d); }
+    for (const m of Object.keys(months).sort().reverse()) {
+      const det = document.createElement("details");
+      det.className = "monthfolder";
+      const sum = document.createElement("summary");
+      const total = months[m].reduce((a, d) => a + (d.messages || 0), 0);
+      sum.textContent = m + " folder — " + months[m].length + " day(s), " + total + " messages";
+      const wrap = document.createElement("div");
+      wrap.className = "days";
+      for (const d of months[m]) {
+        const b = document.createElement("button");
+        b.className = "mini";
+        b.textContent = `${d.day} (${d.messages})`;
+        b.onclick = async () => {
+          viewingDay = d.day;
+          document.getElementById("backtoday").style.display = "inline-block";
+          await loadJournalDay(d.day);
+        };
+        wrap.appendChild(b);
       }
-    });
-  </script>
-</body>
+      det.append(sum, wrap);
+      box.appendChild(det);
+    }
+  } catch (e) {}
+}
+document.getElementById("backtoday").onclick = backToToday;
+// Load today's conversation first, then the past-days list.
+loadJournalDay(localDayStr(new Date()));
+refreshPastDays();
+
+// --- Katalyst's own thoughts (2026-10-24): drive actions, labeled ---
+// Every entry carries its label: imagination and suggestions, not facts.
+// Only what the drive actually did or formed is ever shown here.
+async function refreshThoughts() {
+  const box = document.getElementById("thoughts");
+  try {
+    const r = await fetch("/api/thoughts");
+    const data = await r.json();
+    const list = data.thoughts || [];
+    if (!list.length) { box.innerHTML = '<span class="hint">Nothing yet — the drive writes here when it acts on its own.</span>'; return; }
+    box.innerHTML = "";
+    for (const t of list) {
+      const div = document.createElement("div");
+      div.className = "msg";
+      const head = document.createElement("div");
+      head.className = "msghead";
+      head.textContent = "Imagination / suggestion — not a fact";
+      const body = document.createElement("div");
+      body.textContent = `On its own (${t.mode || "drive"}) it ${t.action === "fetch" ? "fetched" : "ran"} ${t.detail || ""} — outcome: ${t.outcome || "ran"}. Its formed intent: ${t.suggestion || ""}`;
+      const when = document.createElement("div");
+      when.className = "hint";
+      when.textContent = t.time ? new Date(t.time).toLocaleString() : "";
+      div.append(head, body, when);
+      box.appendChild(div);
+    }
+  } catch (e) {}
+}
+document.getElementById("thoughtsrefresh").onclick = refreshThoughts;
+refreshThoughts();
+
+// --- mic hint + pic button (2026-10-28, workspace only) ---
+// Mic hint: say it on the page, not only after a failed tap, when this
+// page is plain http. No code can bypass Chrome's https rule for the mic.
+if (window.location.protocol === "http:") {
+  const mh = document.getElementById("michint");
+  if (mh) mh.style.display = "block";
+}
+// Pic button, honest limit: the pic shows as a thumbnail in this chat
+// and its name is put in the message box so Katalyst is told a pic
+// arrived. He does NOT see inside the pic yet — no vision step is
+// claimed here — and the file is not stored on this machine by this page
+// change. Add words about what is in the pic, then press Send.
+document.getElementById("picbtn").onclick = () => {
+  document.getElementById("picfile").click();
+};
+document.getElementById("picfile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (!file.type || !file.type.startsWith("image/")) {
+    say("Katalyst", "That was not a picture — pick an image file.");
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    say("Katalyst", "That pic is over 5 MB — pick a smaller one.");
+    return;
+  }
+  const div = document.createElement("div");
+  div.className = "msg";
+  const head = document.createElement("div");
+  head.className = "msghead";
+  head.textContent = "You — pic";
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(file);
+  img.alt = file.name;
+  img.style.cssText = "max-width:100%;border-radius:6px;display:block;margin:6px 0;";
+  const cap = document.createElement("div");
+  cap.textContent = file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB) — Katalyst cannot see inside this pic yet. Add words about what is in it, then Send.";
+  div.append(head, img, cap);
+  log.append(div);
+  log.scrollTop = log.scrollHeight;
+  const box = document.getElementById("msg");
+  const note = "[Pic: " + file.name + "] ";
+  if (!box.value.includes(note)) box.value = note + box.value;
+  box.focus();
+});
+
+// --- mic: talk instead of typing (browser's built-in recognition) ---
+// FIX (2026-10-24, moved 2026-10-28): the old code failed silently in
+// the two ways this actually breaks. (1) Chrome hides the mic API on
+// plain http pages — the page must be opened over https, now on
+// port 3000 itself (the old :3443 door answered only inside the
+// container, not out to the phone), or the button can never work,
+// whatever the code does.
+// (2) A denied mic permission used to just stop with no word. Both now
+// say plainly what happened and what to do.
+let recognizing = false;
+let recognition = null;
+document.getElementById("micbtn").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    say("Katalyst", "The mic can't work on this address: Chrome only allows the microphone on secure (https) pages, and this page is plain http. Open the https address on port 3000 instead and accept the warning once — then the Mic button will work.");
+    return;
+  }
+  const micBtn = document.getElementById("micbtn");
+  if (recognizing) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognizing = true;
+  micBtn.textContent = "Stop";
+  micBtn.classList.add("rec");
+  const done = () => {
+    recognizing = false;
+    micBtn.textContent = "Mic";
+    micBtn.classList.remove("rec");
+  };
+  recognition.onresult = (e) => {
+    const t = e.results[0][0].transcript;
+    const box = document.getElementById("msg");
+    box.value += (box.value ? " " : "") + t;
+    box.focus();
+  };
+  recognition.onend = done;
+  recognition.onerror = (e) => {
+    done();
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      say("Katalyst", "The mic is blocked: this browser or phone is not allowing microphone access for this page. Check the browser's site settings for this address and allow the microphone, then try again.");
+    } else if (e.error === "network") {
+      say("Katalyst", "The mic needs the internet to turn speech into text, and it couldn't reach that service just now. Try again in a moment.");
+    } else if (e.error === "no-speech") {
+      say("Katalyst", "I didn't hear anything — try again, a little closer.");
+    }
+  };
+  try {
+    recognition.start();
+  } catch (err) {
+    done();
+    say("Katalyst", "The mic wouldn't start. If this page is plain http, use the https address on port 3000 instead.");
+  }
+};
+
+// --- approvals ---
+async function refreshPending() {
+  const box = document.getElementById("pending");
+  if (!key()) { box.innerHTML = '<span class="hint">Enter your Architect Key above to see proposed commands.</span>'; return; }
+  const r = await fetch("/api/terminal/pending", { headers: { "x-architect-key": key() } });
+  const data = await r.json();
+  if (!data.pending || !data.pending.length) { box.innerHTML = '<span class="hint">None waiting.</span>'; return; }
+  box.innerHTML = "";
+  for (const p of data.pending) {
+    const div = document.createElement("div");
+    div.className = "pending";
+    const isFetch = p.kind === "fetch";
+    const label = document.createElement("div");
+    label.textContent = isFetch ? "Proposed fetch (read a web page):" : "Proposed command (" + p.lang + "):";
+    const code = document.createElement("code");
+    code.textContent = isFetch ? p.payload : "$ " + p.payload;
+    const ok = document.createElement("button"); ok.textContent = isFetch ? "Approve & fetch" : "Approve & run";
+    const no = document.createElement("button"); no.textContent = "Deny"; no.className = "deny";
+    ok.onclick = async () => {
+      const res = await post("/api/terminal/approve", { authKey: key(), approvalId: p.id });
+      say("Katalyst", res.fetched ? `Read ${res.fetched} (${res.chunks} chunks into the lattice).` : (res.stdout || res.stderr || res.error || "(done)"));
+      refreshPending();
+    };
+    no.onclick = async () => { await post("/api/terminal/deny", { authKey: key(), approvalId: p.id }); refreshPending(); };
+    div.append(label, code, ok, document.createTextNode(" "), no);
+    box.appendChild(div);
+  }
+}
+document.getElementById("key").addEventListener("change", refreshPending);
+document.getElementById("key").addEventListener("change", refreshOrganism);
+
+// --- organism status: lattice + CRISPR pulse ---
+async function refreshOrganism() {
+  const box = document.getElementById("organism");
+  if (!key()) { box.textContent = ""; return; }
+  try {
+    const r = await fetch("/api/status", { headers: { "x-architect-key": key() } });
+    const d = await r.json();
+    if (d.lattice) {
+      // Determination + need-state are real server values (the drive
+      // snapshot, surfaced 2026-10-24) — shown, never invented.
+      const driveBit = d.drive ? ` · determination ${d.drive.determination}, open knowledge gap ${d.drive.needs ? d.drive.needs.knowledge_gap : "?"}` : "";
+      box.textContent = `Organism: lattice age ${d.lattice.age}, entropy ${d.lattice.entropy}, ${d.lattice.nodesLit}/33 nodes lit · CRISPR holding ${d.crispr.spacers} spacers · ${d.pending} awaiting approval${driveBit}`;
+    }
+  } catch (e) {}
+}
+setInterval(() => { if (key()) refreshOrganism(); }, 30000);
+
+// --- world map: the 33 territories, live ---
+document.getElementById("maprefresh").onclick = refreshMap;
+document.getElementById("key").addEventListener("change", refreshMap);
+async function refreshMap() {
+  const box = document.getElementById("worldmap");
+  if (!key()) { box.innerHTML = '<span class="hint">Enter your Architect Key to see the map.</span>'; return; }
+  try {
+    const r = await fetch("/api/map", { headers: { "x-architect-key": key() } });
+    const d = await r.json();
+    if (!d.territories) return;
+    box.innerHTML = "";
+    for (const t of d.territories) {
+      const cell = document.createElement("div");
+      const glow = Math.min(1, t.energy / 1.618);
+      cell.style.cssText = `background:#1a2027;border:1px solid #333;border-radius:6px;padding:6px;font-size:0.72em;${glow > 0.15 ? `box-shadow:inset 0 0 ${Math.round(glow * 18)}px rgba(245,158,11,${(glow * 0.5).toFixed(2)});` : ""}`;
+      const name = document.createElement("div");
+      name.style.cssText = "font-weight:bold;color:#e8e8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+      name.textContent = `${t.node}: ${t.territory}`;
+      name.title = t.territory;
+      const meta = document.createElement("div");
+      meta.style.color = "#888";
+      const bits = [`E ${t.energy}`];
+      if (t.fragments) bits.push(`${t.fragments} frag`);
+      if (t.spacers) bits.push(`${t.spacers} spacer${t.spacers > 1 ? "s" : ""}`);
+      meta.textContent = bits.join(" · ");
+      cell.append(name, meta);
+      if (t.sample) cell.title = t.sample;
+      box.appendChild(cell);
+    }
+  } catch (e) {}
+}
+
+// --- senses: fetch a page into the lattice ---
+document.getElementById("fetchbtn").onclick = ingestPage;
+document.getElementById("fetchurl").addEventListener("keydown", e => { if (e.key === "Enter") ingestPage(); });
+async function ingestPage() {
+  const urlBox = document.getElementById("fetchurl");
+  const status = document.getElementById("fetchstatus");
+  const url = urlBox.value.trim();
+  if (!url) return;
+  if (!key()) { status.textContent = "Enter your Architect Key above first."; return; }
+  status.textContent = "Fetching " + url + " …";
+  try {
+    const data = await post("/api/fetch", { authKey: key(), url });
+    if (data.error) { status.textContent = "Could not ingest: " + data.error; return; }
+    status.textContent = `Learned from ${data.host}: ${data.chunks} chunks, ${data.chars} chars → ${data.nodesLit}/33 nodes lit.`;
+    urlBox.value = "";
+    say("Katalyst", `I've read ${data.host} and mapped it into the lattice. Ask me about it.`);
+  } catch (e) { status.textContent = "Could not reach the server."; }
+}
+
+// --- senses: feed a text document into the lattice ---
+document.getElementById("docbtn").onclick = () => document.getElementById("docfile").click();
+document.getElementById("docfile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const status = document.getElementById("fetchstatus");
+  if (!key()) { status.textContent = "Enter your Architect Key above first."; e.target.value = ""; return; }
+  if (file.size > 500000) { status.textContent = "File too big (500KB max)."; e.target.value = ""; return; }
+  status.textContent = "Reading " + file.name + " …";
+  let text;
+  try {
+    text = await file.text();
+  } catch (err) { status.textContent = "Could not read that file."; e.target.value = ""; return; }
+  status.textContent = "Ingesting " + file.name + " …";
+  try {
+    const data = await post("/api/ingest-text", { authKey: key(), filename: file.name, text });
+    if (data.error) { status.textContent = "Could not ingest: " + data.error; return; }
+    status.textContent = `Learned from ${data.filename}: ${data.chunks} chunks → ${data.nodesLit}/33 nodes lit.`;
+    say("Katalyst", `I've read ${data.filename} and mapped it into the lattice. Ask me about it.`);
+  } catch (err) { status.textContent = "Could not reach the server."; }
+  e.target.value = "";
+});
+
+// --- vault: download / restore the lattice ---
+document.getElementById("vaultbackup").onclick = async () => {
+  const status = document.getElementById("vaultstatus");
+  if (!key()) { status.textContent = "Enter your Architect Key above first."; return; }
+  status.textContent = "Packing the lattice …";
+  try {
+    const r = await fetch("/api/backup", { headers: { "x-architect-key": key() } });
+    const data = await r.json();
+    if (data.error) { status.textContent = "Backup failed: " + data.error; return; }
+    const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "katalyst-backup-" + data.exportedAt.slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    status.textContent = "Backup saved — keep that file somewhere safe. It holds everything Katalyst has learned.";
+  } catch (e) { status.textContent = "Could not reach the server."; }
+};
+document.getElementById("vaultbtn").onclick = () => document.getElementById("vaultrestore").click();
+document.getElementById("vaultrestore").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  const status = document.getElementById("vaultstatus");
+  if (!file) return;
+  if (!key()) { status.textContent = "Enter your Architect Key above first."; e.target.value = ""; return; }
+  status.textContent = "Reading " + file.name + " …";
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch (err) { status.textContent = "That file isn't a valid backup."; e.target.value = ""; return; }
+  if (!data.files) { status.textContent = "That file isn't a Katalyst backup."; e.target.value = ""; return; }
+  status.textContent = "Restoring …";
+  try {
+    const out = await post("/api/restore", { authKey: key(), files: data.files });
+    if (out.error) { status.textContent = "Restore failed: " + out.error; return; }
+    status.textContent = "Restored: " + out.restored.join(", ") + ". The lattice is live — no restart needed.";
+    say("Katalyst", "My memory is restored. " + out.restored.length + " files loaded.");
+  } catch (err) { status.textContent = "Could not reach the server."; }
+  e.target.value = "";
+});
+
+// --- Coupled Web Nodes (2026-10-25): places on the web, coupled here ---
+// The node lives in Katalyst's own store, on his side. Key-gated like
+// Senses. Fetch failures show in this section's status only; the chat
+// is unaffected.
+async function refreshWebNodes() {
+  const box = document.getElementById("wnlist");
+  wnAnyInvestigating = false;
+  if (!key()) { box.innerHTML = '<span class="hint">Enter your Architect Key above to see coupled web nodes.</span>'; return; }
+  try {
+    const r = await fetch("/api/webnodes", { headers: { "x-architect-key": key() } });
+    const data = await r.json();
+    const list = data.nodes || [];
+    if (!list.length) { box.innerHTML = '<span class="hint">No nodes coupled yet.</span>'; return; }
+    box.innerHTML = "";
+    for (const n of list) {
+      const div = document.createElement("div");
+      div.className = "webnode";
+      const name = document.createElement("div");
+      name.style.fontWeight = "bold";
+      name.textContent = n.name || n.host;
+      const url = document.createElement("div");
+      url.className = "url";
+      url.textContent = n.url;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const sent = n.createdAt ? new Date(n.createdAt).toLocaleString() : "—";
+      const inv = n.lastInvestigatedAt ? new Date(n.lastInvestigatedAt).toLocaleString() : "never";
+      const invList = n.investigated || [];
+      const read = invList.filter((i) => i.ok).length;
+      const missing = invList.filter((i) => !i.ok).length;
+      const state = n.investigating ? "investigating…" : "idle";
+      meta.textContent = `${n.host} · territory: ${n.territory || "—"} · ${state} · sent ${sent} · last investigated ${inv} · pages read ${read} · still missing ${missing}`;
+      const invBox = document.createElement("div");
+      invBox.className = "meta";
+      if (!invList.length) {
+        invBox.textContent = "Nothing investigated yet.";
+      } else {
+        for (const i of invList) {
+          const row = document.createElement("div");
+          row.className = "url";
+          row.textContent = i.ok ? `${i.url} — read (${i.chunks} chunks)` : `${i.url} — still missing${i.error ? " (" + i.error + ")" : ""}`;
+          invBox.appendChild(row);
+        }
+      }
+      const invBtn = document.createElement("button");
+      invBtn.className = "mini";
+      if (n.investigating) {
+        invBtn.textContent = "Stop";
+        invBtn.onclick = async () => {
+          const status = document.getElementById("wnstatus");
+          status.textContent = "Stopping the investigation …";
+          try {
+            const out = await post("/api/webnodes/stop", { authKey: key(), id: n.id });
+            status.textContent = out.stopped ? "Investigation stopped." : "No investigation running.";
+            refreshWebNodes();
+          } catch (e) { status.textContent = "Could not reach the server."; }
+        };
+      } else {
+        invBtn.textContent = "Investigate";
+        invBtn.onclick = async () => {
+          const status = document.getElementById("wnstatus");
+          status.textContent = "Starting investigation around " + n.host + " …";
+          try {
+            const out = await post("/api/webnodes/investigate", { authKey: key(), id: n.id });
+            if (out.error) { status.textContent = "Investigation failed: " + out.error; return; }
+            status.textContent = out.already ? "Investigation already running — watch the node below as it fills in." : "Investigation started — watch the node below as it fills in.";
+            refreshWebNodes();
+          } catch (e) { status.textContent = "Could not reach the server."; }
+        };
+      }
+      const ref = document.createElement("button");
+      ref.className = "mini";
+      ref.textContent = "Refresh";
+      ref.onclick = async () => {
+        const status = document.getElementById("wnstatus");
+        status.textContent = "Re-reading " + n.host + " …";
+        try {
+          const out = await post("/api/webnodes/refresh", { authKey: key(), id: n.id });
+          if (out.error) { status.textContent = "Refresh failed: " + out.error; return; }
+          status.textContent = `Re-read ${out.node.host}: ${out.node.chunks} chunks into the lattice.`;
+          refreshWebNodes();
+        } catch (e) { status.textContent = "Could not reach the server."; }
+      };
+      const rem = document.createElement("button");
+      rem.className = "mini deny";
+      rem.textContent = "Remove";
+      rem.onclick = async () => {
+        try {
+          await post("/api/webnodes/remove", { authKey: key(), id: n.id });
+          refreshWebNodes();
+        } catch (e) {}
+      };
+      div.append(name, url, meta, invBox, invBtn, document.createTextNode(" "), ref, document.createTextNode(" "), rem);
+      box.appendChild(div);
+    }
+    wnAnyInvestigating = list.some((n) => n.investigating);
+    if (wnAnyInvestigating) wnWatch();
+  } catch (e) {}
+}
+document.getElementById("wnadd").onclick = async () => {
+  const status = document.getElementById("wnstatus");
+  const urlBox = document.getElementById("wnurl");
+  const nameBox = document.getElementById("wnname");
+  const url = urlBox.value.trim();
+  if (!url) return;
+  if (!key()) { status.textContent = "Enter your Architect Key above first."; return; }
+  status.textContent = "Sending " + url + " and investigating around it …";
+  try {
+    const data = await post("/api/webnodes", { authKey: key(), url, name: nameBox.value.trim() });
+    if (data.error) { status.textContent = "Could not couple: " + data.error; return; }
+    status.textContent = `Coupled ${data.node.host}: ${data.node.chunks} chunks into the lattice; investigation started — watch the node below as it fills in.`;
+    urlBox.value = "";
+    nameBox.value = "";
+    refreshWebNodes();
+  } catch (e) { status.textContent = "Could not reach the server."; }
+};
+document.getElementById("key").addEventListener("change", refreshWebNodes);
+// Poll while any node investigation is running, so the node fills in
+// visibly. Page-side only, started by the Architect's tap.
+let wnPoll = null;
+let wnTicking = false;
+let wnAnyInvestigating = false;
+async function wnPollTick() {
+  if (wnTicking) return;
+  wnTicking = true;
+  try { await refreshWebNodes(); } catch (e) {}
+  wnTicking = false;
+  if (!wnAnyInvestigating && wnPoll) { clearInterval(wnPoll); wnPoll = null; }
+}
+function wnWatch() {
+  if (wnPoll) return;
+  wnPoll = setInterval(wnPollTick, 5000);
+}
+refreshWebNodes();
+
+// --- app install (2026-10-24): register the service worker, guarded ---
+// Failure is swallowed silently — the chat works fine without it.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+</script>
+<script>
+// v2.78 steady lattice tick, time-crystal shape: same 33-node
+// pattern returns every 33 seconds, center holds.
+(function(){const el=document.getElementById("diamond-strip");if(!el)return;
+function tick(){const now=Date.now()/1000;const t=Math.floor(now/33);
+const node=Math.floor(((now%33)/33)*33)%33;
+if(!el.dataset.spoken){el.textContent="◈ Diamond tick "+t+" · node "+node+" lit · steady 33s tick, center holds";}
+}
+tick();setInterval(tick,1000);})();
+</script></body>
 </html>

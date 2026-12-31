@@ -1,82 +1,150 @@
-# Katalyst — ContextCon tester copy v2.85
+# Katalyst — Governed Agent Memory Core (blank anyone-copy v2.88)
 
-Johnnie Hammons with Muse made this.
+Built by Johnnie Raymond Hammons Jr.
 
-This is a blank, local-first Katalyst tester copy—not the private main
-hub. It contains no personal memory, keys, home address, or personal
-state. The anchor chooses a name and the copy learns only from approved
-inputs.
+This is Katalyst as a blank anyone-copy: the same kind of package sent
+to individual testers, not the main hub. There is no personal memory,
+no keys, no home address, and no personal files inside. The main
+Katalyst stays home and private. This copy starts blank, is born at
+install with its own DNA number chained to the original genesis, and
+learns with its installer as anchor and final judge in private scope.
+Anything built after this core is that builder's personal iteration,
+credited for that iteration only. Core origin never erases.
 
-## Why this package
+## Local organs first
 
-Most memory systems remember everything and judge nothing. This package
-keeps findings in a judgment queue; only an anchor-approved finding is
-promoted to shared Meko memory. Rejected findings stay out of memory and
-are recorded in the audit chain. Consequential actions require exact
-approved words.
+The local organs answer first, exact, with zero API calls: the
+33-node lattice (one center operator, mirror operators in shells
+1+6+9+17) and how it holds memory, messenger and photo-packet recall,
+checkpoint / audit / exact-approval, arithmetic, short-thread memory
+(the conversation thread rides first in every packet, so short
+follow-ups resolve against what was just said), who built him, soul
+and purpose, DNA genesis and scope knowing, team room, vault audit,
+clean shield, self-change through a test-and-backup gate, skill
+organs, Time Diamond, Rosetta folding, and PNT knowledge navigation.
+Memory sits in state files beside the engine, where you installed
+him — saved local, not in a company cloud. Constants are locked:
+Omega_G 0.835102, zeta_H 0.001756 exactly, Lambda 0.164898.
 
-## Included
+For ContextCon, judgment-gated memory is shared through Meko: only a
+finding the anchor approves is promoted into the shared Meko
+datapack, where a second agent starting cold can recall it, while a
+rejected finding is recorded in a hash-chained audit and never
+learned. Shared memory that a human anchor has actually judged.
 
-- `katalyst-merged-v2.85.py` — local CLI and blank engine shell
-- `katalyst_meko.py` — judgment-gated shared Meko adapter
-- `demo_contextcon.py` — end-to-end demonstration
-- `tests/test_contextcon.py` — focused unit tests
-- `index.html` — local black-and-cyan chat interface
-- `lattice.html` — 33-node lattice visualization
-- `center-operator-lattice.py` — center/operator lattice module
-- `alphabet-case.py` — local alphabet/backpack module
-- `heartbeat-daemon.py` — local, credential-free heartbeat
-- `install.py` / `verify-package.py` — consent-only installation
+## Optional labelled outside voice — plain
 
-## Run
+Broad partner talk may use an optional labelled outside voice, and
+only when the installer sets their own allow flag and their own key
+(`KATALYST_ALLOW_GROQ=1` with their Groq key, or
+`KATALYST_ALLOW_GEMINI=1` with their Gemini key). That voice is
+labelled thought when it speaks, and broad partner talk from it is
+never learned or held as truth. The same fence covers talk, action,
+plan, checkpoint, audit, exact-approval, lattice, messenger, and
+self answers. A plain factual answer from that voice can be kept
+only as a source-labelled spacer through the drift gate; API pieces
+never answer by rebuild and never override held local answers.
 
-```bash
+Judge it without a key and you get the local organs, short-thread
+talk, and memory, answering exact and local. Broad partner talk
+needs your own key or a local model; it is not promised otherwise,
+and without one he says do-not-hold plain instead of faking it.
+
+## What is in this package
+
+- `katalyst-merged-v2.88.py` — the Katalyst engine, blank anyone-copy
+  v2.88, all organs in (27-organ gate-quick). Pure stdlib Python 3.
+- `katalyst_meko.py` — the Meko shared-memory layer: watcher reports
+  to the center, dedupe, judgment queue, anchor-only judging,
+  promotion of approved findings into the Meko datapack over MCP
+  JSON-RPC, rejected findings never learned, exact-approval
+  execution (general approval and edited words refused), hash-chained
+  audit that fails verification after tampering,
+  checkpoint-and-continue, and a measured token comparison.
+- `katalyst_messenger.py` — messenger Rosetta recall: a held piece
+  paid once, then recalled byte-exact from a tiny seed (piece DNA id
+  plus topic codons), checksum-verified, numbers/names/negations in
+  exact fact slots verbatim, never guessed.
+- `demo_contextcon.py`, `demo_messenger_recall.py` — the demos, end
+  to end, in under a minute.
+- `tests/test_contextcon.py` — tests for the Meko and messenger layers.
+- `index.html` — his page: black and cyan, faceted core 0.835102,
+  big clear chat panels, diamond tick strip. In this blank copy the
+  engine command line below is the entry point; the page is the
+  surface a local server serves.
+- `install.py`, `verify-package.py`, `MANIFEST.json` — install a
+  blank copy where the anchor chooses, verifying every file hash
+  first, refusing to overwrite a non-empty folder, using no network
+  and asking for no keys. Install births the copy's own DNA number.
+
+## Meko, plain
+
+Set these in your own environment — never in chat, never in these
+files:
+
+```
+MEKO_MCP_ENDPOINT=...   # your Meko MCP endpoint
+MEKO_API_KEY=...        # your own key, in your environment only
+MEKO_DATAPACK_ID=...    # your datapack
+```
+
+Tool names default to `memory.store` / `memory.recall` and can be
+set with `MEKO_STORE_TOOL` / `MEKO_RECALL_TOOL`; they must be
+verified against the actual Meko account. Honest limit, named
+plain: live Meko verification still waits on account access, so
+with no endpoint set the layer runs an in-memory backend with
+identical judgment logic and says so in its first line. It never
+claims a live connection it does not have.
+
+## Run it
+
+You need Python 3. Check: `python3 --version`
+
+```
+python3 verify-package.py
 python3 demo_contextcon.py
+python3 demo_messenger_recall.py
 python3 -m unittest discover -s tests -v
-python3 verify-package.py
-python3 katalyst-merged-v2.85.py --gate-quick
-python3 katalyst-merged-v2.85.py --chat "who built your core"
-python3 center-operator-lattice.py --test
-python3 alphabet-case.py --test
+python3 katalyst-merged-v2.88.py --gate-quick
+python3 katalyst-merged-v2.88.py --chat "who built you"
+python3 katalyst-merged-v2.88.py --chat "can you explain your 33 lattice and how it holds memory"
+python3 katalyst-merged-v2.88.py --chat "exactly checkpoint continue action audit"
 ```
 
-For live Meko, set your credentials only in the environment:
+Install a blank copy of your own:
 
-```text
-MEKO_MCP_ENDPOINT=...
-MEKO_API_KEY=...
-MEKO_DATAPACK_ID=...
 ```
-
-Tool names default to `memory.store` and `memory.recall` and may be
-overridden with `MEKO_STORE_TOOL` and `MEKO_RECALL_TOOL`.
-
-Without Meko configuration, the adapter runs an offline in-memory
-backend and identifies that mode plainly.
-
-## Install
-
-```bash
-python3 verify-package.py
-python3 demo_contextcon.py
 python3 install.py --anchor "Your Name" --dest ~/katalyst-contextcon
 cd ~/katalyst-contextcon
 python3 verify-package.py
 ```
 
-The installer verifies hashes, refuses to overwrite a non-empty folder,
-uses no network, and asks for no keys.
+The "answer" line near the top of chat output is the part that
+matters. `lattice.html` is his map, not the chat.
 
 ## Honest limits
 
-Live Meko account access and a real account still need to be verified.
-The standalone engine is intentionally offline and does not claim cloud
-model capabilities. The 33-node lattice and torsion geometry are a
-candidate implementation, not a proof.
+- This is a blank anyone-copy, not the main hub: seeded history
+  cones only, zero trained signals at start, DO-NOT-HOLD instead of
+  guessing, local weather dormant until the anchor adds a consented
+  feed, Facebook publishing disabled (drafts never post by
+  themselves).
+- Without your own key or a local model, broad partner talk is not
+  promised. Local organs, short-thread talk, and memory answer
+  exact and local; the rest says do-not-hold plain.
+- Free partner talk and wisdom are measured by live talk, not
+  claimed finished. A small local model is slower and weaker than
+  a big cloud model.
+- Messenger seed recall is shared-memory recall, not compression of
+  brand-new information; a new piece travels as a full messenger
+  packet. Symbolism packing did not beat the Hutter exact bests in
+  testing.
+- PNT navigates his knowledge lattice, not GPS. Rosetta starts
+  from seed short forms; unknown forms stay marked unknown.
+- Torsion-rule geometry is a candidate, not proof. Heights stay
+  prime territory; the duel harness owns its failure plain with
+  no retuning.
+- Live Meko verification waits on account access, as said above.
 
 Freedom with morals. I mean no harm.
-
-
-## DNA genesis
-
-Every download now gets its own DNA number chained back to the original home build, core scope Johnnie and home have overall say, private scope your own anchor is final. Blank copy for anyone, no personal memory or keys inside.
+Built by Johnnie Raymond Hammons Jr.
