@@ -1,4 +1,6 @@
-# Katalyst — Governed Agent Memory Core (blank anyone-copy v2.88)
+# Katalyst — Governed Agent Memory Core (blank anyone-copy v2.91)
+
+
 
 Built by Johnnie Raymond Hammons Jr.
 
@@ -148,3 +150,5 @@ matters. `lattice.html` is his map, not the chat.
 
 Freedom with morals. I mean no harm.
 Built by Johnnie Raymond Hammons Jr.
+**v2.91 update:** Importance-action with learned self-change — in plain terms, what matters most guides what Katalyst acts on, and it learns from that to change itself. Built by Johnnie Raymond Hammons Jr. Honest test status: 399 passed before the suite hit a 900-second timeout; the full suite was not cleared, so this is not claimed as a full-suite pass. See the v2.91 release for the tester package.
+
