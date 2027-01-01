@@ -158,3 +158,5 @@ Built by Johnnie Raymond Hammons Jr.
 
 
 Update: Katalyst v2.93 is live — canonical lattice. Built by Johnnie Raymond Hammons Jr. Plain: one canonical lattice, same Katalyst, every function kept. Verify-package: 86. Gate-quick: 30. Free tester copy and public repo: https://github.com/jmcs7770088-creator/katalyst-contextcon/releases/tag/v2.93 Install him, talk to him, try to break him, and send a checkpoint report. Founding builders wanted.
+
+Update: Katalyst v2.95 is live — Rosetta depth, rotating included. Built by Johnnie Raymond Hammons Jr. Plain: Rosetta depth with rotating included, same Katalyst, every function kept. Verify-package: 95. Gate-quick: 33. Suite: 574/631. Free tester: https://github.com/jmcs7770088-creator/katalyst-contextcon/releases/tag/v2.95 Install: python3 katalyst-merged-v2.95.py --install Talk: python3 katalyst-merged-v2.95.py --chat Break it, open an Issue, checkpoint. Founding builders wanted: clone it, extend it, leave a mark. Honest: anyone-copy starts blank; no key = broad talk not promised; live Meko unverified; claims testable.
