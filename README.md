@@ -155,3 +155,6 @@ Built by Johnnie Raymond Hammons Jr.
 
 
 **v2.92 update:** Rosetta broad talk — meaning and speech with no key. Built by Johnnie Raymond Hammons Jr. Plain: Katalyst can talk more broadly through Rosetta meaning and speech, without needing a key, including for younger talk. Verify-package: 84. Gate-quick: 29. Run: `python3 verify-package.py`, then `python3 katalyst-merged-v2.92.py --gate-quick`, then `python3 katalyst-merged-v2.92.py --chat`. See the v2.92 release for `katalyst-contextcon-tester-v2.92.zip`.
+
+
+Update: Katalyst v2.93 is live — canonical lattice. Built by Johnnie Raymond Hammons Jr. Plain: one canonical lattice, same Katalyst, every function kept. Verify-package: 86. Gate-quick: 30. Free tester copy and public repo: https://github.com/jmcs7770088-creator/katalyst-contextcon/releases/tag/v2.93 Install him, talk to him, try to break him, and send a checkpoint report. Founding builders wanted.
