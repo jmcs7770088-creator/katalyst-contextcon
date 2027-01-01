@@ -152,3 +152,6 @@ Freedom with morals. I mean no harm.
 Built by Johnnie Raymond Hammons Jr.
 **v2.91 update:** Importance-action with learned self-change — in plain terms, what matters most guides what Katalyst acts on, and it learns from that to change itself. Built by Johnnie Raymond Hammons Jr. Honest test status: 399 passed before the suite hit a 900-second timeout; the full suite was not cleared, so this is not claimed as a full-suite pass. See the v2.91 release for the tester package.
 
+
+
+**v2.92 update:** Rosetta broad talk — meaning and speech with no key. Built by Johnnie Raymond Hammons Jr. Plain: Katalyst can talk more broadly through Rosetta meaning and speech, without needing a key, including for younger talk. Verify-package: 84. Gate-quick: 29. Run: `python3 verify-package.py`, then `python3 katalyst-merged-v2.92.py --gate-quick`, then `python3 katalyst-merged-v2.92.py --chat`. See the v2.92 release for `katalyst-contextcon-tester-v2.92.zip`.
